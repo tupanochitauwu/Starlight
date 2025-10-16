@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Starlight Game</title>
+<!-- Fuentes -->
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Creepster&display=swap" rel="stylesheet">
+
+<style>
+body {
+  margin: 0;
+  font-family: 'Luckiest Guy', cursive;
+  background-color: #ffe6f0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  overflow: hidden;
+  transition: background 0.5s;
+}
+
+/* Contenedor principal */
+#menu {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 25px;
+  z-index: 5;
+  position: relative;
+}
+
+/* Título */
+#titulo {
+  font-size: 4em;
+  text-align: center;
+  margin-bottom: 20px;
+  text-shadow: 2px 2px 5px #fff;
+}
+
+/* Letras pastel */
+#titulo span:nth-child(1) { color: #ffb3ba; }
+#titulo span:nth-child(2) { color: #ffdfba; }
+#titulo span:nth-child(3) { color: #ffffba; }
+#titulo span:nth-child(4) { color: #baffc9; }
+#titulo span:nth-child(5) { color: #bae1ff; }
+#titulo span:nth-child(6) { color: #ffb3ff; }
+#titulo span:nth-child(7) { color: #ffb3ba; }
+#titulo span:nth-child(8) { color: #ffdfba; }
+#titulo span:nth-child(9) { color: #ffffba; }
+
+/* Botones estilo nube */
+button {
+  font-family: 'Luckiest Guy', cursive;
+  font-weight: normal;
+  font-size: 2em;
+  padding: 12px 40px;
+  background: #ffffffcc;
+  border: 2px solid #fff;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+button:hover {
+  background: #ffffff;
+  color: #ff69b4;
+  transform: scale(1.05);
+}
+
+/* Pantalla de opciones */
+#pantallaOpciones {
+  display: none;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(255,255,255,0.95);
+  padding: 30px;
+  border: 3px solid #ff69b4;
+  border-radius: 15px;
+  color: #ff69b4;
+  z-index: 100;
+  font-size: 1.2em;
+}
+#pantallaOpciones label { display: block; margin: 15px 0; }
+input[type=range], select { font-family: 'Luckiest Guy', cursive; font-weight: normal; font-size: 1em; }
+
+/* Pantalla de advertencia */
+#pantallaAdvertencia {
+  display: none;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(0,0,0,0.95);
+  color: #ff4444;
+  padding: 30px;
+  border: 3px solid #ff0000;
+  border-radius: 15px;
+  max-width: 600px;
+  font-size: 1.2em;
+  z-index: 200;
+  text-align: center;
+  font-family: 'Creepster', cursive;
+}
+#pantallaAdvertencia img {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-bottom: 15px;
+}
+#pantallaAdvertencia span { color: #ff88ff; font-size: 1.3em; }
+
+/* Música y sonido */
+audio { display: none; }
+
+/* Menú oscuro (overlay) */
+#menuOscuro {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle, #2b0000 0%, #000 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 25px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+  z-index: 10;
+  font-family: 'Creepster', cursive;
+}
+#menuOscuro h1 {
+  font-size: 4em;
+  color: #ff0000;
+  text-shadow: 0 0 20px #ff0000, 0 0 40px #ff3333;
+  animation: glitch 0.3s infinite;
+}
+#menuOscuro button {
+  background: #220000;
+  color: #ff3333;
+  border: 2px solid #ff0000;
+  border-radius: 15px;
+  font-family: 'Creepster', cursive;
+  transition: all 0.2s;
+}
+#menuOscuro button:hover { background: #400000; transform: scale(1.05); }
+
+/* Animación glitch */
+@keyframes glitch {
+  0% { transform: translate(0); }
+  20% { transform: translate(-1px, 1px); }
+  40% { transform: translate(1px, -1px); }
+  60% { transform: translate(-1px, -1px); }
+  80% { transform: translate(1px, 1px); }
+  100% { transform: translate(0); }
+}
+</style>
+</head>
+<body>
+
+<!-- Menú principal -->
+<div id="menu">
+  <h1 id="titulo">
+    <span>S</span><span>T</span><span>★</span><span>R</span><span>L</span><span>I</span><span>G</span><span>H</span><span>T</span>
+  </h1>
+  <button id="btnIniciar">Jugar</button>
+  <button id="btnOpciones">Opciones</button>
+  <button id="btnGuardar">Guardar Partida</button>
+  <button id="btnSalir">Salir</button>
+</div>
+
+<!-- Menú oscuro -->
+<div id="menuOscuro">
+  <h1 id="tituloOscuro">STARLIGHT</h1>
+  <button id="btnIniciarOscuro">Jugar</button>
+  <button id="btnOpcionesOscuro">Opciones</button>
+  <button id="btnGuardarOscuro">Guardar Partida</button>
+  <button id="btnSalirOscuro">Salir</button>
+</div>
+
+<!-- Pantalla de opciones -->
+<div id="pantallaOpciones">
+  <label id="labelVolumen">
+    Volumen Música:
+    <input type="range" id="volumenMusica" min="0" max="1" step="0.01" value="0.3">
+  </label>
+  <label id="labelTamano">
+    Tamaño de todas las letras:
+    <select id="tamanoLetras">
+      <option value="1em">Pequeñas</option>
+      <option value="1.5em" selected>Medianas</option>
+      <option value="2em">Grandes</option>
+      <option value="2.5em">Muy Grandes</option>
+    </select>
+  </label>
+  <label id="labelIdioma">
+    Idioma / Language:
+    <select id="selectorIdioma">
+      <option value="es" selected>Español</option>
+      <option value="en">English</option>
+    </select>
+  </label>
+  <button id="cerrarOpciones">Cerrar Opciones</button>
+</div>
+
+<!-- Pantalla de advertencia -->
+<div id="pantallaAdvertencia">
+  <img src="cursiada.jpg" alt="Logo">
+  <p id="mensajeAdvertencia"></p>
+  <button id="btnContinuar">Continuar</button>
+</div>
+
+<!-- Música y sonido -->
+<audio id="musica" src="children.mp3" loop></audio>
+<audio id="sonidoClick" src="click.mp3"></audio>
+
+<script>
+// Referencias
+const btnIniciar = document.getElementById("btnIniciar");
+const btnOpciones = document.getElementById("btnOpciones");
+const btnGuardar = document.getElementById("btnGuardar");
+const btnSalir = document.getElementById("btnSalir");
+const pantallaOpciones = document.getElementById("pantallaOpciones");
+const cerrarOpciones = document.getElementById("cerrarOpciones");
+const pantallaAdvertencia = document.getElementById("pantallaAdvertencia");
+const mensajeAdvertencia = document.getElementById("mensajeAdvertencia");
+const btnContinuar = document.getElementById("btnContinuar");
+const volumenMusica = document.getElementById("volumenMusica");
+const tamanoLetras = document.getElementById("tamanoLetras");
+const selectorIdioma = document.getElementById("selectorIdioma");
+const musica = document.getElementById("musica");
+const sonidoClick = document.getElementById("sonidoClick");
+const titulo = document.getElementById("titulo");
+const menuOscuro = document.getElementById("menuOscuro");
+const btnsOscuros = {
+  iniciar: document.getElementById("btnIniciarOscuro"),
+  opciones: document.getElementById("btnOpcionesOscuro"),
+  guardar: document.getElementById("btnGuardarOscuro"),
+  salir: document.getElementById("btnSalirOscuro")
+};
+
+// Textos español / inglés
+const textos = {
+  es: {
+    btnIniciar:"Jugar", btnOpciones:"Opciones", btnGuardar:"Guardar Partida", btnSalir:"Salir",
+    cerrarOpciones:"Cerrar Opciones", labelVolumen:"Volumen Música:", labelTamano:"Tamaño de todas las letras:", labelIdioma:"Idioma / Language:",
+    oscuro:{btnIniciar:"Jugar", btnOpciones:"Opciones", btnGuardar:"Guardar", btnSalir:"Salir"},
+    advertencia:`Este juego contiene imágenes perturbadoras, violencia gráfica,<br>
+referencias a secuestros, autolesiones, horror psicológico,<br>
+y elementos de horror analógico que pueden ser inquietantes o dolorosos<br>
+para algunas personas.<br><br>
+Se recomienda discreción del espectador.<br>
+No apto para menores o personas sensibles<br>
+a temas de horror, violencia o trauma.<br><br>
+El contenido de esta experiencia puede causar ansiedad,<br>
+confusión e incomodidad. Si decides continuar,<br>
+lo haces bajo tu propio riesgo.<br><br>
+<em>Todo lo que sucede en este juego es ficción.<br>
+Nada de lo que verás o experimentarás sucedió en la vida real.</em><br><br>
+— Sinceramente,<br><span>✦ Camachito ✦</span>`
+  },
+  en: {
+    btnIniciar:"Play", btnOpciones:"Options", btnGuardar:"Save Game", btnSalir:"Exit",
+    cerrarOpciones:"Close Options", labelVolumen:"Music Volume:", labelTamano:"All Letters Size:", labelIdioma:"Language / Idioma:",
+    oscuro:{btnIniciar:"Suffer", btnOpciones:"Torment", btnGuardar:"Keep", btnSalir:"End"},
+    advertencia:`This game contains disturbing images, graphic violence,<br>
+references to kidnapping, self-harm, psychological horror,<br>
+and analog horror elements that may be unsettling or painful<br>
+for some people.<br><br>
+Viewer discretion is advised.<br>
+Not suitable for minors or people sensitive<br>
+to themes of horror, violence, or trauma.<br><br>
+The content of this experience may cause anxiety,<br>
+confusion, and unease. If you decide to continue,<br>
+you do so at your own risk.<br><br>
+<em>Everything that happens in this game is fiction.<br>
+Nothing you will see or experience actually happened in real life.</em><br><br>
+— Sincerely,<br><span>✦ Camachito ✦</span>`
+  }
+};
+
+// Actualizar idioma
+function actualizarIdioma() {
+  const lang = selectorIdioma.value;
+  btnIniciar.textContent = textos[lang].btnIniciar;
+  btnOpciones.textContent = textos[lang].btnOpciones;
+  btnGuardar.textContent = textos[lang].btnGuardar;
+  btnSalir.textContent = textos[lang].btnSalir;
+  cerrarOpciones.textContent = textos[lang].cerrarOpciones;
+  document.getElementById("labelVolumen").firstChild.textContent = textos[lang].labelVolumen;
+  document.getElementById("labelTamano").firstChild.textContent = textos[lang].labelTamano;
+  document.getElementById("labelIdioma").firstChild.textContent = textos[lang].labelIdioma;
+  // menú oscuro
+  btnsOscuros.iniciar.textContent = textos[lang].oscuro.btnIniciar;
+  btnsOscuros.opciones.textContent = textos[lang].oscuro.btnOpciones;
+  btnsOscuros.guardar.textContent = textos[lang].oscuro.btnGuardar;
+  btnsOscuros.salir.textContent = textos[lang].oscuro.btnSalir;
+  // advertencia
+  mensajeAdvertencia.innerHTML = textos[lang].advertencia;
+}
+selectorIdioma.addEventListener('change', actualizarIdioma);
+actualizarIdioma();
+
+// Reproducir sonido click
+function reproducirClick() {
+  sonidoClick.currentTime = 0;
+  sonidoClick.play();
+}
+
+// Intentar reproducir música al cargar
+window.addEventListener('load', () => {
+    musica.volume = volumenMusica.value || 0.2;
+    musica.play().catch(()=>console.log("Autoplay bloqueado"));
+});
+
+// Slider volumen
+volumenMusica.addEventListener('input', ()=>{ musica.volume = volumenMusica.value; });
+
+// Cambiar tamaño letras
+tamanoLetras.addEventListener('change', () => {
+  const size = tamanoLetras.value;
+  titulo.style.fontSize = `calc(${size} * 2)`; 
+  document.querySelectorAll("button").forEach(b => b.style.fontSize = size);
+});
+
+// Botones
+[btnIniciar, btnOpciones, btnGuardar, btnSalir].forEach(btn => {
+  btn.addEventListener('click', reproducirClick);
+});
+cerrarOpciones.addEventListener('click', () => { reproducirClick(); pantallaOpciones.style.display="none"; });
+btnOpciones.addEventListener('click', () => pantallaOpciones.style.display="block");
+
+// Mostrar advertencia al iniciar
+btnIniciar.addEventListener('click', () => {
+  reproducirClick();
+  pantallaAdvertencia.style.display = "block";
+});
+
+// Continuar después de advertencia
+btnContinuar.addEventListener('click', () => {
+  reproducirClick();
+  pantallaAdvertencia.style.display = "none";
+  // Aquí puedes iniciar tu juego real
+});
+
+// Efecto glitch aleatorio
+function glitchAleatorio() {
+  const tiempo = Math.random() * 10000 + 10000; // cada 10–20 s
+  setTimeout(() => {
+    menuOscuro.style.opacity = "1";
+    setTimeout(() => { menuOscuro.style.opacity = "0"; glitchAleatorio(); }, 600);
+  }, tiempo);
+}
+glitchAleatorio();
+</script>
+
+</body>
+</html>
+
